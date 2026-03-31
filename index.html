@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respiration - Interactive Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        .hero-gradient {
+            background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 100%);
+        }
+        .equation-box {
+            background: #f8fafc;
+            border-left: 4px solid #0ea5e9;
+        }
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .quiz-option:hover {
+            background-color: #f1f5f9;
+        }
+        .correct { border-color: #22c55e !important; background-color: #f0fdf4 !important; }
+        .incorrect { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+        
+        /* Animation for respirometer droplet */
+        @keyframes moveDroplet {
+            from { transform: translateX(0); }
+            to { transform: translateX(var(--move-dist)); }
+        }
+        .animate-droplet {
+            animation: moveDroplet var(--duration) linear forwards;
+        }
+
+        .data-dot {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+
+    <!-- Header Section -->
+    <header class="hero-gradient text-white py-12 px-6 shadow-lg text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">RESPIRATION</h1>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky-nav bg-white shadow-md py-4 px-6 mb-8">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-center gap-4 text-sm font-semibold text-slate-600">
+            <a href="#objectives" class="hover:text-sky-600 transition">Objectives</a>
+            <a href="#whatis" class="hover:text-sky-600 transition">What is Respiration?</a>
+            <a href="#aerobic" class="hover:text-sky-600 transition">Aerobic</a>
+            <a href="#anaerobic" class="hover:text-sky-600 transition">Anaerobic</a>
+            <a href="#yeast" class="hover:text-sky-600 transition">Yeast</a>
+            <a href="#practical" class="hover:text-sky-600 transition">Practical</a>
+            <a href="#review" class="hover:text-sky-600 transition">Review</a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-6 pb-20 space-y-12">
+
+        <!-- Learning Objectives & Keywords -->
+        <section id="objectives" class="grid md:grid-cols-2 gap-8">
+            <div class="glass-card rounded-2xl p-8">
+                <h2 class="text-2xl font-bold text-sky-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Learning Objectives
+                </h2>
+                <ul class="space-y-3 text-slate-700">
+                    <li class="flex items-start"><span class="text-sky-500 mr-2">•</span> Describe respiration and write word/symbol equations.</li>
+                    <li class="flex items-start"><span class="text-sky-500 mr-2">•</span> Differentiate between aerobic and anaerobic respiration.</li>
+                    <li class="flex items-start"><span class="text-sky-500 mr-2">•</span> Explain the importance of both types.</li>
+                    <li class="flex items-start"><span class="text-sky-500 mr-2">•</span> Discuss the effect of exercise on respiration rates.</li>
+                </ul>
+            </div>
+
+            <div class="glass-card rounded-2xl p-8">
+                <h2 class="text-2xl font-bold text-sky-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                    Keywords
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Glucose</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Oxygen</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Water Vapour</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Carbon Dioxide</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Mitochondria</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Aerobic</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Anaerobic</span>
+                    <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-sm font-medium">Lactic Acid</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- What is Respiration? -->
+        <section id="whatis" class="glass-card rounded-2xl p-8 md:p-12">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-2/3">
+                    <h2 class="text-3xl font-bold text-sky-900 mb-6 underline decoration-sky-500 decoration-4 underline-offset-8">What is Respiration?</h2>
+                    <div class="space-y-4 text-lg text-slate-700 leading-relaxed">
+                        <p>Respiration is the <span class="font-bold text-sky-700">chemical process</span> by which organisms utilise glucose and oxygen to produce energy.</p>
+                        <div class="p-4 bg-orange-50 border-l-4 border-orange-400 rounded">
+                            <p class="font-semibold text-orange-800">🔥 Exothermic Reaction</p>
+                            <p class="text-orange-700">Respiration gives off heat energy to the surroundings.</p>
+                        </div>
+                        <p class="font-semibold mt-4">Why do we need energy?</p>
+                        <ul class="list-disc ml-6 space-y-1">
+                            <li>Keeping warm</li>
+                            <li>Controlling metabolic reactions</li>
+                            <li>Movement and growth</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="md:w-1/3 flex justify-center">
+                    <!-- SVG Vector Illustration: Cell Energy -->
+                    <svg width="240" height="240" viewBox="0 0 200 200" class="drop-shadow-xl">
+                        <circle cx="100" cy="100" r="80" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                        <circle cx="100" cy="100" r="70" fill="#e0f2fe" opacity="0.5"/>
+                        <path d="M70,100 Q100,20 130,100 T190,100" fill="none" stroke="#0ea5e9" stroke-width="3" opacity="0.3"/>
+                        <g transform="translate(70,70)">
+                            <path d="M30 0 L60 40 L40 40 L50 70 L20 30 L40 30 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2">
+                                <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite" />
+                            </path>
+                        </g>
+                        <text x="100" y="160" text-anchor="middle" font-weight="bold" fill="#0369a1">ENERGY (ATP)</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Aerobic Respiration -->
+        <section id="aerobic" class="glass-card rounded-2xl p-8 md:p-12 border-t-8 border-sky-500">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <span class="inline-block px-4 py-1 bg-sky-600 text-white rounded-full text-xs font-bold uppercase tracking-widest mb-4">Aerobic</span>
+                    <h2 class="text-3xl font-bold text-sky-900 mb-4">Aerobic Respiration</h2>
+                    <p class="text-lg text-slate-700 mb-6 italic">"Aero" – with air.</p>
+                    <p class="text-slate-700 mb-6">Takes place using oxygen to release energy, producing carbon dioxide and water. This happens in the <span class="font-bold text-sky-700">mitochondria</span>.</p>
+                    
+                    <div class="equation-box p-6 rounded-xl mb-6">
+                        <h3 class="font-bold text-slate-800 mb-2">Word Equation:</h3>
+                        <p class="text-lg font-mono text-sky-700">Glucose + Oxygen &rarr; Carbon Dioxide + Water + Energy</p>
+                    </div>
+
+                    <div class="equation-box p-6 rounded-xl">
+                        <h3 class="font-bold text-slate-800 mb-2">Symbol Equation:</h3>
+                        <p class="text-lg font-mono text-sky-800">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub> &rarr; 6CO<sub>2</sub> + 6H<sub>2</sub>O + Energy</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center justify-center bg-sky-50 rounded-2xl p-8">
+                    <h3 class="text-xl font-bold text-sky-900 mb-6">The Mitochondrion</h3>
+                    <!-- SVG Vector Illustration: Mitochondria -->
+                    <svg viewBox="0 0 300 200" width="100%" height="auto">
+                        <!-- Outer Membrane -->
+                        <ellipse cx="150" cy="100" rx="120" ry="70" fill="#fdf2f8" stroke="#be185d" stroke-width="4" />
+                        <!-- Inner Membrane (Cristae) -->
+                        <path d="M50,100 C50,60 80,60 80,100 C80,140 110,140 110,100 C110,60 140,60 140,100 C140,140 170,140 170,100 C170,60 200,60 200,100 C200,140 230,140 230,100 C230,60 250,60 250,100" fill="none" stroke="#be185d" stroke-width="3" stroke-dasharray="5,5" />
+                        <path d="M55,100 Q80,40 100,100 T140,100 T180,100 T220,100 T245,100" fill="#fce7f3" stroke="#9d174d" stroke-width="4" />
+                        <!-- Labels -->
+                        <text x="150" y="25" text-anchor="middle" font-size="12" fill="#be185d" font-weight="bold">Outer Membrane</text>
+                        <text x="150" y="185" text-anchor="middle" font-size="12" fill="#9d174d" font-weight="bold">Inner Membrane (Cristae)</text>
+                    </svg>
+                    <p class="mt-4 text-sm text-slate-500 text-center italic">The powerhouse of the cell where aerobic respiration occurs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anaerobic Respiration -->
+        <section id="anaerobic" class="glass-card rounded-2xl p-8 md:p-12 border-t-8 border-red-500">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="order-2 md:order-1 flex flex-col gap-6">
+                    <div class="bg-red-50 p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold text-red-900 mb-4">Vigorous Exercise & Oxygen Debt</h3>
+                        <p class="text-slate-700 mb-4">During intense activities (sprinting, lifting weights), the diameter for energy is higher than the oxygen supply. The body respires <span class="font-bold text-red-600">anaerobically</span>.</p>
+                        <p class="text-slate-700 mb-4">This creates <span class="font-bold">Lactic Acid</span>, causing muscle fatigue and cramps.</p>
+                        <div class="bg-white p-4 rounded-lg shadow-inner border border-red-200">
+                            <p class="font-bold text-red-800 mb-1 italic">Oxygen Debt:</p>
+                            <p class="text-red-700 text-sm">The extra oxygen taken in after exercise to break down lactic acid into CO<sub>2</sub> and water.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- SVG Oxygen Debt Graph -->
+                    <div class="bg-white p-4 rounded-2xl border-2 border-red-100 shadow-sm">
+                        <h4 class="text-center font-bold text-slate-700 mb-2">Oxygen Consumption Graph</h4>
+                        <svg viewBox="0 0 400 220" class="w-full h-auto">
+                            <!-- Axes -->
+                            <line x1="40" y1="180" x2="380" y2="180" stroke="#475569" stroke-width="2" /> <!-- X -->
+                            <line x1="40" y1="180" x2="40" y2="20" stroke="#475569" stroke-width="2" />  <!-- Y -->
+                            <text x="210" y="210" text-anchor="middle" font-size="12" fill="#475569">Time</text>
+                            <text x="15" y="100" text-anchor="middle" font-size="12" fill="#475569" transform="rotate(-90 15,100)">O₂ Consumption</text>
+                            
+                            <!-- Theoretical Demand (Dashed line) -->
+                            <path d="M40,180 L40,50 L200,50 L200,180" fill="#fee2e2" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2" opacity="0.5" />
+                            
+                            <!-- Actual O2 Uptake Curve -->
+                            <path d="M40,180 Q40,50 200,50 Q200,50 350,180" fill="none" stroke="#dc2626" stroke-width="3" />
+                            
+                            <!-- Shaded Areas -->
+                            <text x="85" y="75" font-size="10" font-weight="bold" fill="#b91c1c">O₂ Deficit</text>
+                            <text x="230" y="100" font-size="10" font-weight="bold" fill="#b91c1c">O₂ Debt</text>
+                            
+                            <!-- Exercise markers -->
+                            <line x1="200" y1="180" x2="200" y2="185" stroke="#475569" stroke-width="1" />
+                            <text x="200" y="195" text-anchor="middle" font-size="10" fill="#64748b">Exercise Ends</text>
+                        </svg>
+                        <p class="text-xs text-center text-slate-400 mt-2 italic">Curve showing consumption vs requirement during/after activity.</p>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2">
+                    <span class="inline-block px-4 py-1 bg-red-600 text-white rounded-full text-xs font-bold uppercase tracking-widest mb-4">Anaerobic</span>
+                    <h2 class="text-3xl font-bold text-red-900 mb-4">Anaerobic Respiration</h2>
+                    <p class="text-lg text-slate-700 mb-6 italic">"Anaero" – without air.</p>
+                    <p class="text-slate-700 mb-4">Takes place <span class="font-bold">without oxygen</span>. Occurs in the <span class="font-bold text-red-700">cytoplasm</span>.</p>
+                    
+                    <div class="p-6 bg-slate-50 border-l-4 border-red-500 rounded-xl mb-6">
+                        <h3 class="font-bold text-slate-800 mb-2">Word Equation (Animals):</h3>
+                        <p class="text-lg font-mono text-red-700">Glucose &rarr; Lactic Acid + Energy (limited)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yeast and Fermentation -->
+        <section id="yeast" class="bg-amber-50 rounded-2xl p-8 md:p-12 border-2 border-amber-200">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2">
+                    <h2 class="text-3xl font-bold text-amber-900 mb-6">Respiration in Yeast</h2>
+                    <p class="text-lg text-amber-800 mb-6">Anaerobic respiration in yeast is specifically called <span class="font-bold">Fermentation</span>. It is vital for baking and brewing industries.</p>
+                    
+                    <div class="p-6 bg-white rounded-xl shadow-sm border border-amber-300 mb-6">
+                        <p class="text-lg font-mono text-amber-700 font-bold">Glucose &rarr; Ethanol + Carbon Dioxide</p>
+                    </div>
+
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="bg-amber-200 p-2 rounded-lg mr-4">🍞</div>
+                            <div>
+                                <p class="font-bold text-amber-900">Bread Making</p>
+                                <p class="text-amber-800 text-sm">CO<sub>2</sub> makes dough rise. Alcohol evaporates during baking.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div class="bg-amber-200 p-2 rounded-lg mr-4">🍺</div>
+                            <div>
+                                <p class="font-bold text-amber-900">Brewing</p>
+                                <p class="text-amber-800 text-sm">Grains are fermented to produce alcoholic beverages like beer.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <svg width="200" height="250" viewBox="0 0 100 150">
+                        <!-- Glass -->
+                        <path d="M20,20 L80,20 L75,130 Q75,140 65,140 L35,140 Q25,140 25,130 Z" fill="#fff" stroke="#d97706" stroke-width="2" />
+                        <!-- Liquid -->
+                        <path d="M25,50 L75,50 L72,130 L28,130 Z" fill="#fbbf24" />
+                        <!-- Bubbles -->
+                        <circle cx="40" cy="110" r="3" fill="white" opacity="0.6">
+                            <animate attributeName="cy" from="110" to="50" dur="2s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="60" cy="90" r="4" fill="white" opacity="0.6">
+                            <animate attributeName="cy" from="90" to="50" dur="3s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="50" cy="120" r="2" fill="white" opacity="0.6">
+                            <animate attributeName="cy" from="120" to="50" dur="2.5s" repeatCount="indefinite" />
+                        </circle>
+                        <!-- Foam -->
+                        <path d="M20,20 Q20,5 35,5 T50,5 T65,5 T80,20 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practical Simulation Section -->
+        <section id="practical" class="glass-card rounded-2xl p-8 md:p-12 border-t-8 border-green-500">
+            <h2 class="text-3xl font-bold text-green-900 mb-6">Investigating the Rate of Respiration</h2>
+            
+            <!-- Method Description -->
+            <div class="mb-10 p-6 bg-green-50 rounded-2xl border border-green-100">
+                <h3 class="text-xl font-bold text-green-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Experimental Method
+                </h3>
+                <div class="grid md:grid-cols-2 gap-8 text-slate-700 leading-relaxed">
+                    <div>
+                        <p class="font-bold text-green-700 mb-2">1. Principle</p>
+                        <p>Living organisms like maggots consume oxygen during aerobic respiration. By measuring how much oxygen they take in over time, we can calculate their <span class="font-bold">rate of respiration</span>.</p>
+                        <p class="mt-4 font-bold text-green-700 mb-2">2. The Role of Solution A</p>
+                        <p>When maggots respire, they release Carbon Dioxide. If we didn't remove this gas, the volume in the tube wouldn't change. <span class="font-bold text-sky-700">Solution A (KOH)</span> absorbs the CO₂ released, ensuring the volume change is purely due to oxygen intake.</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-green-700 mb-2">3. Steps</p>
+                        <ul class="list-decimal ml-6 space-y-2">
+                            <li>Place a fixed volume of Solution A in the boiling tube.</li>
+                            <li>Place maggots on a <span class="font-bold">gauze</span> (to keep them safe from the solution).</li>
+                            <li>Seal the tube with a bung and a capillary tube containing a <span class="font-bold">water droplet</span>.</li>
+                            <li>Record the starting position of the droplet.</li>
+                            <li>After a set time, measure how far the droplet has moved towards the tube.</li>
+                            <li>Repeat at different <span class="font-bold">temperatures</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid xl:grid-cols-2 gap-12 items-start">
+                <!-- Simulation Visual -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border-2 border-green-100 shadow-sm relative overflow-hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-slate-800">Respirometer Setup</h3>
+                            <div class="flex items-center gap-2">
+                                <label class="text-sm font-semibold text-slate-600">Temp:</label>
+                                <select id="temp-select" class="p-1 border rounded text-sm font-bold bg-green-50 border-green-200">
+                                    <option value="5">5 °C</option>
+                                    <option value="10">10 °C</option>
+                                    <option value="20">20 °C</option>
+                                    <option value="30">30 °C (Anomalous?)</option>
+                                    <option value="40">40 °C</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center bg-slate-50 rounded-xl">
+                            <svg viewBox="0 0 500 300" class="w-full h-full">
+                                <!-- Boiling Tube -->
+                                <path d="M150,50 L150,250 Q150,270 175,270 L225,270 Q250,270 250,250 L250,50" fill="#fff" stroke="#64748b" stroke-width="3" />
+                                <path d="M153,220 L153,250 Q153,267 175,267 L225,267 Q247,267 247,250 L247,220 Z" fill="#e2e8f0" />
+                                <text x="200" y="245" text-anchor="middle" font-size="12" fill="#475569" font-weight="bold">Solution A</text>
+                                <line x1="150" y1="210" x2="250" y2="210" stroke="#94a3b8" stroke-width="4" stroke-dasharray="4,2" />
+                                
+                                <!-- Maggots -->
+                                <g id="maggots-group">
+                                    <ellipse cx="180" cy="200" rx="10" ry="4" fill="#d1d5db" stroke="#94a3b8" />
+                                    <ellipse cx="205" cy="203" rx="10" ry="4" fill="#d1d5db" stroke="#94a3b8" />
+                                    <ellipse cx="225" cy="198" rx="10" ry="4" fill="#d1d5db" stroke="#94a3b8" />
+                                </g>
+
+                                <!-- Capillary and Droplet -->
+                                <rect x="150" y="45" width="100" height="25" fill="#475569" />
+                                <path d="M175,70 L175,20" fill="none" stroke="#94a3b8" stroke-width="6" />
+                                <path d="M225,70 L225,40 L450,40" fill="none" stroke="#94a3b8" stroke-width="6" />
+                                
+                                <!-- Ruler -->
+                                <rect x="300" y="20" width="150" height="15" fill="#f1f5f9" stroke="#cbd5e1" />
+                                <path d="M300,35 L450,35" stroke="#475569" stroke-width="1" stroke-dasharray="2,2" />
+                                <text x="375" y="15" text-anchor="middle" font-size="10" fill="#64748b">Ruler (cm)</text>
+
+                                <!-- Droplet with ID for JS -->
+                                <circle id="droplet" cx="420" cy="40" r="6" fill="#3b82f6" style="--move-dist: 0px; --duration: 0s;"/>
+                            </svg>
+                        </div>
+                        <div class="mt-4 flex gap-4">
+                            <button id="start-sim" class="flex-1 bg-green-600 text-white px-6 py-2 rounded-full font-bold hover:bg-green-700 transition" onclick="runSimulation()">Run Experiment</button>
+                            <button class="bg-slate-200 text-slate-700 px-6 py-2 rounded-full font-bold hover:bg-slate-300 transition" onclick="resetPractical()">Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Graph / Results Area -->
+                    <div class="bg-white p-6 rounded-2xl border-2 border-green-100 shadow-sm">
+                        <h4 class="font-bold text-slate-800 mb-4 text-center">Results Graph: Temp vs Rate</h4>
+                        <div class="relative h-48 bg-slate-50 border-l border-b border-slate-300 mx-4">
+                            <!-- SVG for Dynamic Graphing -->
+                            <svg id="live-graph" viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                <!-- Grid Lines -->
+                                <line x1="0" y1="20" x2="100" y2="20" stroke="#e2e8f0" stroke-width="0.5" />
+                                <line x1="0" y1="40" x2="100" y2="40" stroke="#e2e8f0" stroke-width="0.5" />
+                                <line x1="0" y1="60" x2="100" y2="60" stroke="#e2e8f0" stroke-width="0.5" />
+                                <line x1="0" y1="80" x2="100" y2="80" stroke="#e2e8f0" stroke-width="0.5" />
+                                
+                                <g id="graph-points"></g>
+                                <polyline id="graph-line" fill="none" stroke="#22c55e" stroke-width="2" points=""/>
+                            </svg>
+                            <!-- Axis Labels -->
+                            <div class="absolute -bottom-6 left-0 text-[10px] text-slate-400">0°C</div>
+                            <div class="absolute -bottom-6 left-1/4 text-[10px] text-slate-400">10°C</div>
+                            <div class="absolute -bottom-6 left-1/2 text-[10px] text-slate-400">20°C</div>
+                            <div class="absolute -bottom-6 left-3/4 text-[10px] text-slate-400">30°C</div>
+                            <div class="absolute -bottom-6 right-0 text-[10px] text-slate-400">40°C</div>
+                            <div class="absolute -left-10 top-0 text-[10px] text-slate-400">14.0</div>
+                            <div class="absolute -left-10 bottom-0 text-[10px] text-slate-400">0.0</div>
+                        </div>
+                        <div class="mt-8 overflow-hidden rounded-lg border border-slate-200">
+                            <table class="w-full text-xs text-center bg-white">
+                                <tr class="bg-slate-100 font-bold border-b">
+                                    <th class="p-2">Temp (°C)</th>
+                                    <th class="p-2">Rate (units)</th>
+                                    <th class="p-2">Status</th>
+                                </tr>
+                                <tbody id="results-table">
+                                    <tr class="text-slate-300 italic"><td colspan="3" class="p-2">No data yet...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practical Questions -->
+                <div class="space-y-6">
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-100 text-sm text-green-800">
+                        <p class="font-bold mb-1">Observation Task:</p>
+                        <p>Select different temperatures and run the experiment. Observe how the water droplet speed changes and how the points appear on the graph.</p>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-slate-800">Progress Check (Practical)</h3>
+                    
+                    <!-- Question 2.1 -->
+                    <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-2.1">
+                        <p class="font-bold text-slate-700 mb-2">2.1) Why does the student put the maggots on gauze? [1 mark]</p>
+                        <input type="text" id="ans-2.1" class="w-full p-2 border rounded mb-2" placeholder="Enter your answer...">
+                        <button onclick="checkPractical('2.1')" class="text-sm bg-slate-800 text-white px-3 py-1 rounded">Check Answer</button>
+                        <p id="fb-2.1" class="mt-2 text-sm hidden"></p>
+                    </div>
+
+                    <!-- Question 2.2 -->
+                    <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-2.2">
+                        <p class="font-bold text-slate-700 mb-2">2.2) Explain what happens to the water droplet as the maggots respire. [4 marks]</p>
+                        <textarea id="ans-2.2" class="w-full p-2 border rounded mb-2 h-20" placeholder="Describe gas intake, release, and pressure..."></textarea>
+                        <button onclick="checkPractical('2.2')" class="text-sm bg-slate-800 text-white px-3 py-1 rounded">Check Answer</button>
+                        <p id="fb-2.2" class="mt-2 text-sm hidden"></p>
+                    </div>
+
+                    <!-- Question 2.3 -->
+                    <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-2.3">
+                        <p class="font-bold text-slate-700 mb-2">2.3) When plotting a graph of these results, what labels should be on the axes? [1 mark]</p>
+                        <div class="grid grid-cols-2 gap-2 mb-2">
+                            <input type="text" id="ans-2.3x" class="p-2 border rounded text-xs" placeholder="X axis label...">
+                            <input type="text" id="ans-2.3y" class="p-2 border rounded text-xs" placeholder="Y axis label...">
+                        </div>
+                        <button onclick="checkPractical('2.3')" class="text-sm bg-slate-800 text-white px-3 py-1 rounded">Check Answer</button>
+                        <p id="fb-2.3" class="mt-2 text-sm hidden"></p>
+                    </div>
+
+                    <!-- Question 2.4/2.5 -->
+                    <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-2.4">
+                        <p class="font-bold text-slate-700 mb-2">2.4) How could the student find out if the result at 30 °C is anomalous? [1 mark]</p>
+                        <input type="text" id="ans-2.4" class="w-full p-2 border rounded mb-2" placeholder="Describe the action...">
+                        <button onclick="checkPractical('2.4')" class="text-sm bg-slate-800 text-white px-3 py-1 rounded">Check Answer</button>
+                        <p id="fb-2.4" class="mt-2 text-sm hidden"></p>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-2.5">
+                        <p class="font-bold text-slate-700 mb-2">2.5) Suggest what the value at 30 °C should be to fit the pattern. [1 mark]</p>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" step="0.1" id="ans-2.5" class="w-24 p-2 border rounded" placeholder="Value">
+                            <button onclick="checkPractical('2.5')" class="text-sm bg-slate-800 text-white px-3 py-1 rounded">Check Answer</button>
+                        </div>
+                        <p id="fb-2.5" class="mt-2 text-sm hidden"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- General Review Questions -->
+        <section id="review" class="glass-card rounded-2xl p-8 md:p-12 border-t-8 border-indigo-500">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6">General Progress Check</h2>
+            <div class="space-y-6">
+                <!-- Q1 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g1">
+                    <p class="font-bold text-slate-700 mb-2">1. What is respiration?</p>
+                    <input type="text" id="ans-g1" class="w-full p-2 border rounded mb-2" placeholder="Define respiration...">
+                    <button onclick="checkGeneral('g1')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g1" class="mt-2 text-sm hidden"></p>
+                </div>
+                <!-- Q2 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g2">
+                    <p class="font-bold text-slate-700 mb-2">2. What is the use of the energy produced from respiration?</p>
+                    <input type="text" id="ans-g2" class="w-full p-2 border rounded mb-2" placeholder="List uses of energy...">
+                    <button onclick="checkGeneral('g2')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g2" class="mt-2 text-sm hidden"></p>
+                </div>
+                <!-- Q3 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g3">
+                    <p class="font-bold text-slate-700 mb-2">3. Complete the equations for aerobic respiration.</p>
+                    <div class="space-y-2 mb-2">
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="w-16">Word:</span>
+                            <input type="text" id="ans-g3w" class="flex-1 p-1 border rounded" placeholder="Glucose + ... -> ...">
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="w-16">Symbol:</span>
+                            <input type="text" id="ans-g3s" class="flex-1 p-1 border rounded" placeholder="C6H12O6 + 6O2 -> ...">
+                        </div>
+                    </div>
+                    <button onclick="checkGeneral('g3')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g3" class="mt-2 text-sm hidden"></p>
+                </div>
+                <!-- Q4 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g4">
+                    <p class="font-bold text-slate-700 mb-2">4. Compare aerobic and anaerobic respiration.</p>
+                    <textarea id="ans-g4" class="w-full p-2 border rounded mb-2 h-24" placeholder="Mention oxygen use, energy yield, products, and location..."></textarea>
+                    <button onclick="checkGeneral('g4')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g4" class="mt-2 text-sm hidden"></p>
+                </div>
+                <!-- Q5 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g5">
+                    <p class="font-bold text-slate-700 mb-2">5. Describe oxygen debt.</p>
+                    <textarea id="ans-g5" class="w-full p-2 border rounded mb-2 h-20" placeholder="Define oxygen debt and why it occurs..."></textarea>
+                    <button onclick="checkGeneral('g5')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g5" class="mt-2 text-sm hidden"></p>
+                </div>
+                <!-- Q6 -->
+                <div class="p-4 bg-white rounded-xl border-2 border-slate-100" id="box-g6">
+                    <p class="font-bold text-slate-700 mb-2">6. Describe fermentation and state two uses.</p>
+                    <textarea id="ans-g6" class="w-full p-2 border rounded mb-2 h-24" placeholder="What is fermentation? List two common industrial uses."></textarea>
+                    <button onclick="checkGeneral('g6')" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded">Check Answer</button>
+                    <p id="fb-g6" class="mt-2 text-sm hidden"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Comparison Table -->
+        <section class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-6 bg-slate-800 text-white font-bold text-xl text-center">
+                Summary Table: Aerobic vs Anaerobic
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-100 border-b">
+                            <th class="p-4 font-bold text-slate-700">Feature</th>
+                            <th class="p-4 font-bold text-sky-700">Aerobic</th>
+                            <th class="p-4 font-bold text-red-700">Anaerobic (Animals)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="p-4 font-medium">Oxygen Used?</td>
+                            <td class="p-4">Yes</td>
+                            <td class="p-4">No</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium">Energy Released</td>
+                            <td class="p-4">Large amount</td>
+                            <td class="p-4">Small amount</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium">Products</td>
+                            <td class="p-4">CO<sub>2</sub> + Water</td>
+                            <td class="p-4">Lactic Acid</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium">Location in Cell</td>
+                            <td class="p-4">Mitochondria</td>
+                            <td class="p-4">Cytoplasm</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-12 px-6 text-center">
+        <p>&copy; 2025 - Interactive Respiration Resource</p>
+    </footer>
+
+    <script>
+        // Simulation Data
+        const simData = {
+            "5": { rate: 2.2, duration: 8, dist: -40 },
+            "10": { rate: 3.5, duration: 6, dist: -60 },
+            "20": { rate: 7.5, duration: 4, dist: -90 },
+            "30": { rate: 8.4, duration: 3.5, dist: -100, isAnomalous: true },
+            "40": { rate: 14.0, duration: 2, dist: -150 }
+        };
+
+        const collectedResults = [];
+
+        // Simulation Logic
+        function runSimulation() {
+            const temp = document.getElementById('temp-select').value;
+            const data = simData[temp];
+            const droplet = document.getElementById('droplet');
+            const btn = document.getElementById('start-sim');
+            
+            droplet.style.setProperty('--move-dist', `${data.dist}px`);
+            droplet.style.setProperty('--duration', `${data.duration}s`);
+            
+            droplet.classList.remove('animate-droplet');
+            void droplet.offsetWidth; 
+            droplet.classList.add('animate-droplet');
+            
+            btn.disabled = true;
+            btn.textContent = `Running ${temp}°C...`;
+            
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = "Run Experiment";
+                recordResult(temp, data);
+            }, data.duration * 1000);
+        }
+
+        function resetPractical() {
+            const droplet = document.getElementById('droplet');
+            droplet.classList.remove('animate-droplet');
+            droplet.style.setProperty('--move-dist', `0px`);
+            droplet.style.setProperty('--duration', `0s`);
+        }
+
+        function recordResult(temp, data) {
+            if (!collectedResults.find(r => r.temp === temp)) {
+                collectedResults.push({ temp: parseInt(temp), rate: data.rate, isAnomalous: data.isAnomalous });
+                collectedResults.sort((a,b) => a.temp - b.temp);
+                updateResultsTable();
+                updateGraph();
+            }
+        }
+
+        function updateResultsTable() {
+            const tableBody = document.getElementById('results-table');
+            tableBody.innerHTML = '';
+            collectedResults.forEach(r => {
+                const row = document.createElement('tr');
+                row.className = "border-b hover:bg-slate-50";
+                row.innerHTML = `
+                    <td class="p-2 font-bold">${r.temp} °C</td>
+                    <td class="p-2 text-green-600 font-bold">${r.rate}</td>
+                    <td class="p-2 text-[10px] ${r.isAnomalous ? 'text-red-500 font-bold' : 'text-slate-400'}">
+                        ${r.isAnomalous ? 'ANOMALOUS' : 'NORMAL'}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function updateGraph() {
+            const pointsGroup = document.getElementById('graph-points');
+            const graphLine = document.getElementById('graph-line');
+            pointsGroup.innerHTML = '';
+            
+            let linePointsStr = '';
+            
+            collectedResults.forEach(r => {
+                const x = r.temp * 2.5; 
+                const y = 100 - (r.rate / 14 * 100); 
+                
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", x);
+                circle.setAttribute("cy", y);
+                circle.setAttribute("r", "2");
+                circle.setAttribute("fill", r.isAnomalous ? "#ef4444" : "#22c55e");
+                circle.setAttribute("class", "data-dot");
+                pointsGroup.appendChild(circle);
+                
+                linePointsStr += `${x},${y} `;
+            });
+            
+            graphLine.setAttribute("points", linePointsStr);
+        }
+
+        // Practical Marking Logic
+        function checkPractical(id) {
+            const feedback = document.getElementById('fb-' + id);
+            const box = document.getElementById('box-' + id);
+            feedback.classList.remove('hidden');
+            
+            let isCorrect = false;
+            let msg = "";
+
+            if (id === '2.1') {
+                const input = document.getElementById('ans-2.1').value.toLowerCase();
+                if (input.includes('fall') || input.includes('drown') || input.includes('solution') || input.includes('liquid')) {
+                    isCorrect = true;
+                    msg = "Correct! It stops them falling into or drowning in Solution A (the KOH).";
+                } else {
+                    msg = "Try again. Hint: Solution A is harmful to the maggots.";
+                }
+            } else if (id === '2.2') {
+                const input = document.getElementById('ans-2.2').value.toLowerCase();
+                const keywords = ['oxygen', 'absorbed', 'carbon dioxide', 'pressure', 'towards', 'maggots', 'drawn'];
+                const count = keywords.filter(k => input.includes(k)).length;
+                if (count >= 4) {
+                    isCorrect = true;
+                    msg = "Excellent explanation! You linked the movement to oxygen consumption, CO2 absorption, and the resulting pressure drop.";
+                } else {
+                    msg = "You need more detail. Mention oxygen use, gas absorption, and pressure difference.";
+                }
+            } else if (id === '2.3') {
+                const x = document.getElementById('ans-2.3x').value.toLowerCase();
+                const y = document.getElementById('ans-2.3y').value.toLowerCase();
+                if (x.includes('temperature') && (y.includes('rate') || y.includes('respiration'))) {
+                    isCorrect = true;
+                    msg = "Correct! X-axis: Temperature (°C), Y-axis: Rate of respiration.";
+                } else {
+                    msg = "Check your axis. What was controlled (X) and what was measured (Y)?";
+                }
+            } else if (id === '2.4') {
+                const input = document.getElementById('ans-2.4').value.toLowerCase();
+                if (input.includes('repeat') || input.includes('again')) {
+                    isCorrect = true;
+                    msg = "Exactly. You should repeat the experiment at 30 °C to verify the result.";
+                } else {
+                    msg = "Think about scientific reliability. How do we verify results?";
+                }
+            } else if (id === '2.5') {
+                const val = parseFloat(document.getElementById('ans-2.5').value);
+                if (val >= 10.4 && val <= 10.8) {
+                    isCorrect = true;
+                    msg = "Spot on! Approximately 10.5 fits the pattern.";
+                } else {
+                    msg = "Look at the pattern on the graph between 20°C and 40°C.";
+                }
+            }
+
+            feedback.textContent = msg;
+            feedback.className = `mt-2 text-sm font-medium ${isCorrect ? 'text-green-600' : 'text-red-500'}`;
+            if(box) box.classList.toggle('correct', isCorrect);
+        }
+
+        // General Review Question Marking
+        function checkGeneral(id) {
+            const feedback = document.getElementById('fb-' + id);
+            const box = document.getElementById('box-' + id);
+            feedback.classList.remove('hidden');
+            let isCorrect = false;
+            let msg = "";
+
+            if (id === 'g1') {
+                const input = document.getElementById('ans-g1').value.toLowerCase();
+                if (input.includes('chemical') && input.includes('energy') && (input.includes('glucose') || input.includes('utilize'))) {
+                    isCorrect = true;
+                    msg = "Well done! Respiration is the chemical process of releasing energy from glucose.";
+                } else {
+                    msg = "Close. It's a chemical process that uses glucose to produce energy.";
+                }
+            } else if (id === 'g2') {
+                const input = document.getElementById('ans-g2').value.toLowerCase();
+                const count = ['warm', 'metabolic', 'movement'].filter(k => input.includes(k)).length;
+                if (count >= 2) {
+                    isCorrect = true;
+                    msg = "Correct! Keeping warm, metabolic reactions, and movement are key uses.";
+                } else {
+                    msg = "List at least two uses (e.g., movement, staying warm).";
+                }
+            } else if (id === 'g3') {
+                const w = document.getElementById('ans-g3w').value.toLowerCase();
+                const s = document.getElementById('ans-g3s').value.toLowerCase();
+                const wordOk = w.includes('carbon dioxide') && w.includes('water');
+                const symbolOk = s.includes('6co2') && s.includes('6h2o');
+                if (wordOk && symbolOk) {
+                    isCorrect = true;
+                    msg = "Perfect! Equations are balanced and correct.";
+                } else {
+                    msg = "Check your products and balancing (6CO2 + 6H2O).";
+                }
+            } else if (id === 'g4') {
+                const input = document.getElementById('ans-g4').value.toLowerCase();
+                const points = ['oxygen', 'energy', 'mitochondria', 'lactic acid'].filter(k => input.includes(k)).length;
+                if (points >= 3) {
+                    isCorrect = true;
+                    msg = "Excellent comparison of oxygen use, energy output, and products.";
+                } else {
+                    msg = "Mention differences in oxygen use, energy released, and products like lactic acid.";
+                }
+            } else if (id === 'g5') {
+                const input = document.getElementById('ans-g5').value.toLowerCase();
+                if (input.includes('extra oxygen') && input.includes('lactic acid')) {
+                    isCorrect = true;
+                    msg = "Correct! It's the extra oxygen needed to break down lactic acid after exercise.";
+                } else {
+                    msg = "Oxygen debt is the extra oxygen taken in to remove lactic acid.";
+                }
+            } else if (id === 'g6') {
+                const input = document.getElementById('ans-g6').value.toLowerCase();
+                const defOk = input.includes('yeast') && (input.includes('anaerobic') || input.includes('ferment'));
+                const useOk = input.includes('bread') && (input.includes('alcohol') || input.includes('beer') || input.includes('brewing'));
+                if (defOk && useOk) {
+                    isCorrect = true;
+                    msg = "Correct! Fermentation is anaerobic respiration in yeast used for bread and alcohol.";
+                } else {
+                    msg = "Describe it (yeast respiration) and list two uses (bread, brewing).";
+                }
+            }
+
+            feedback.textContent = msg;
+            feedback.className = `mt-2 text-sm font-medium ${isCorrect ? 'text-green-600' : 'text-red-500'}`;
+            if(box) box.classList.toggle('correct', isCorrect);
+        }
+    </script>
+</body>
+</html>
